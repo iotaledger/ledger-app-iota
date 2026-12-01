@@ -291,7 +291,7 @@ pub async fn sign_apdu(io: HostIO, ctx: &RunCtx, settings: Settings, ui: UserInt
         if !is_bip_prefix_valid(&path) {
             reject::<()>(SyscallError::InvalidParameter as u16).await;
         }
-        if let Some((sig, _)) = { Ed25519::derive_from_path_slip10(&path).sign(&hash).ok() } {
+        if let Ok((sig, _)) = Ed25519::derive_from_path_slip10(&path).sign(&hash) {
             io.result_final(&sig).await;
         } else {
             reject::<()>(SyscallError::Unspecified as u16).await;

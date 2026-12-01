@@ -1,17 +1,17 @@
 [package]
 name = "iota"
-version = "1.0.5"
+version = "1.0.6"
 authors = ["IOTA Foundation <info@iota.org>"]
 edition = "2018"
 autobins = false
 resolver = "2"
 
 [dependencies]
-ledger_device_sdk = { version = "1.37.1", features=["sys"]}
+ledger_device_sdk = { version = "1.47.1", features=["sys"]}
 arrayvec = { version = "0.7.2", default-features = false }
-ledger-log = { git = "https://github.com/alamgu/ledger-log" }
-ledger-parser-combinators = { git = "https://github.com/alamgu/ledger-parser-combinators", branch="async-split-take-2" }
-alamgu-async-block = { git = "https://github.com/alamgu/alamgu-async-block" }
+ledger-log = { path = "./ledger-log" }
+ledger-parser-combinators = { path = "./ledger-parser-combinators" }
+alamgu-async-block = { path = "./alamgu-async-block" }
 zeroize = { version = "1.5.2", default-features = false }
 num_enum = { version = "0.5", default-features = false }
 pin-cell = "0.2.0"
@@ -57,7 +57,7 @@ lto = "fat"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = [
-    'cfg(target_os, values("nanos", "nanox", "flex", "stax", "apex_p"))',
+    'cfg(ledger_device, values("nanosplus", "nanox", "flex", "stax", "apex_p"))',
 ] }
 
 [package.metadata.ledger]
@@ -66,12 +66,17 @@ name = "IOTA"
 path = ["44'/1'", "44'/4218'"]
 curve = ["ed25519"]
 flags = "0"
+builtin_target = true
 
 [package.metadata.ledger.nanox]
 icon = "icons/iota_14x14.gif"
+# Per-device flags: the built-in triple is shared by several devices, so
+# [target.<device>] sections of .cargo/config.toml do not apply.
+rustflags = ["-Ccodegen-units=1", "-Csave-temps", "-Cembed-bitcode"]
 
 [package.metadata.ledger.nanosplus]
 icon = "icons/iota_14x14.gif"
+rustflags = ["-Ccodegen-units=1", "-Csave-temps", "-Cembed-bitcode"]
 
 [package.metadata.ledger.stax]
 icon = "icons/iota_32x32.gif"
