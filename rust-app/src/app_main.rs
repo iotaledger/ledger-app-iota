@@ -57,19 +57,20 @@ pub fn app_main(ctx: &RunCtx) {
         core::mem::size_of::<Option<APDUsFuture>>()
     );
 
-    #[cfg(any(target_os = "stax", target_os = "flex"))]
+    #[cfg(any(ledger_device = "stax", ledger_device = "flex"))]
     let settings_strings = [[
         "Blind Signing",
         "Sign transactions for which details cannot be verified",
     ]];
 
-    #[cfg(not(any(target_os = "stax", target_os = "flex")))]
+    #[cfg(not(any(ledger_device = "stax", ledger_device = "flex")))]
     let settings_strings = [["Blind Signing", ""]];
 
     let main_menu = SingleThreaded(RefCell::new(
         NbglHomeAndSettings::new()
             .glyph(&APP_ICON)
-            .settings(settings.get_mut(), &settings_strings)
+            // SAFETY: this is the only reference to the settings storage kept by the screen.
+            .nvm_settings(unsafe { settings.get_mut() }, &settings_strings)
             .infos("IOTA", env!("CARGO_PKG_VERSION"), env!("CARGO_PKG_AUTHORS")),
     ));
     let do_refresh_val = true;
