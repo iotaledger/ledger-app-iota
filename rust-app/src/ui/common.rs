@@ -10,10 +10,10 @@ use arrayvec::ArrayVec;
 use either::*;
 use ledger_log::info;
 
-#[cfg(target_os = "nanox")]
+#[cfg(ledger_device = "nanox")]
 pub const MESSAGE_MAX_LENGTH: usize = 1024 * 2;
 
-#[cfg(not(target_os = "nanox"))]
+#[cfg(not(ledger_device = "nanox"))]
 pub const MESSAGE_MAX_LENGTH: usize = 1024 * 4;
 
 pub fn is_printable_ascii(data: &ArrayVec<u8, MESSAGE_MAX_LENGTH>) -> Option<&str> {
